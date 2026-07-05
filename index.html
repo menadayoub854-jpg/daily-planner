@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daybook — Daily Routine Planner</title>
+
+  <!-- Google Fonts: Fraunces (display serif for headings) + Inter (clean sans for body/UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===================== HEADER ===================== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-mark">◐</span>
+        <div>
+          <h1>Daybook</h1>
+          <p class="tagline">Plan the hours. Own the day.</p>
+        </div>
+      </div>
+      <div class="date-display" id="dateDisplay"></div>
+    </div>
+  </header>
+
+  <main class="layout">
+
+    <!-- ===================== TASK INPUT FORM ===================== -->
+    <section class="panel input-panel" aria-labelledby="add-task-heading">
+      <h2 id="add-task-heading">Add a task</h2>
+      <form id="taskForm" class="task-form">
+
+        <div class="field">
+          <label for="taskName">Task</label>
+          <input type="text" id="taskName" placeholder="e.g. Gym, Study, Work" required maxlength="40" />
+        </div>
+
+        <div class="time-fields">
+          <div class="field">
+            <label for="startTime">Start</label>
+            <input type="time" id="startTime" required />
+          </div>
+          <div class="field">
+            <label for="endTime">End</label>
+            <input type="time" id="endTime" required />
+          </div>
+        </div>
+
+        <!-- Inline error message shown for invalid time ranges -->
+        <p class="form-error" id="formError" role="alert"></p>
+
+        <button type="submit" class="btn btn-primary">
+          <span>Add to routine</span>
+        </button>
+      </form>
+
+      <!-- Motivation card: shows a random encouraging message -->
+      <div class="motivation-card" id="motivationCard">
+        <span class="motivation-icon">✦</span>
+        <p id="motivationText">Add your first task to start building today's rhythm.</p>
+      </div>
+    </section>
+
+    <!-- ===================== TASK TIMELINE / LIST ===================== -->
+    <section class="panel list-panel" aria-labelledby="routine-heading">
+      <div class="list-panel-head">
+        <h2 id="routine-heading">Today's routine</h2>
+        <span class="progress-pill" id="progressPill">0 / 0 done</span>
+      </div>
+
+      <!-- Empty state, shown when there are no tasks -->
+      <div class="empty-state" id="emptyState">
+        <span class="empty-icon">○</span>
+        <p>No tasks yet. Your timeline will appear here, sorted by start time.</p>
+      </div>
+
+      <!-- Timeline rail that holds all task cards, populated by JS -->
+      <ol class="timeline" id="taskList"></ol>
+
+      <button type="button" class="btn btn-end-day" id="endDayBtn">End day &amp; see summary</button>
+    </section>
+
+  </main>
+
+  <!-- ===================== SUMMARY MODAL ===================== -->
+  <div class="modal-overlay" id="summaryOverlay">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="summaryTitle">
+      <button class="modal-close" id="closeSummary" aria-label="Close summary">&times;</button>
+      <span class="modal-icon" id="summaryIcon">🌙</span>
+      <h2 id="summaryTitle">Day complete</h2>
+      <p class="summary-stats" id="summaryStats"></p>
+      <p class="summary-message" id="summaryMessage"></p>
+      <button class="btn btn-primary" id="startNewDay">Start a new day</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

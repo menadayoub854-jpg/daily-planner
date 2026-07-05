@@ -1,0 +1,538 @@
+/* =========================================================
+   DAYBOOK — Daily Routine Planner
+   Design language: a warm "paper planner" feel with an ink
+   timeline rail. Palette is inspired by daybooks/journals:
+   parchment background, deep ink-navy text, amber accent for
+   "now/time", and a soft sage for completion.
+   ========================================================= */
+
+:root {
+  /* ---- Color tokens ---- */
+  --paper: #FBF7EF;          /* page background */
+  --paper-raised: #FFFFFF;   /* card surfaces */
+  --ink: #232323;            /* primary text (softened black, not pure) */
+  --ink-soft: #6b6558;       /* secondary text */
+  --rule: #e7ded0;           /* hairline borders */
+  --accent: #C97A3D;         /* warm amber/clay — "time" accent */
+  --accent-dark: #a85f28;
+  --sage: #5C7A5A;           /* completion / positive color */
+  --sage-bg: #E7EEE3;
+  --danger: #b3492f;
+
+  /* ---- Type tokens ---- */
+  --font-display: 'Fraunces', serif;
+  --font-body: 'Inter', sans-serif;
+
+  /* ---- Layout tokens ---- */
+  --radius-s: 8px;
+  --radius-m: 14px;
+  --radius-l: 20px;
+  --shadow-card: 0 2px 10px rgba(35, 35, 35, 0.06);
+  --shadow-modal: 0 20px 60px rgba(35, 35, 35, 0.25);
+}
+
+/* ---------------------------------------------------------
+   RESET & BASE
+--------------------------------------------------------- */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2 {
+  font-family: var(--font-display);
+  margin: 0;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* Visible keyboard focus for accessibility */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------
+   HEADER
+--------------------------------------------------------- */
+.app-header {
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper-raised);
+}
+
+.header-inner {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 28px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand-mark {
+  font-size: 2rem;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.brand h1 {
+  font-size: 1.7rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.tagline {
+  margin: 2px 0 0;
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+}
+
+.date-display {
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+/* ---------------------------------------------------------
+   LAYOUT
+--------------------------------------------------------- */
+.layout {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 32px 24px 80px;
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 820px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.panel {
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-l);
+  padding: 24px;
+  box-shadow: var(--shadow-card);
+}
+
+.panel h2 {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+/* ---------------------------------------------------------
+   TASK FORM (left panel)
+--------------------------------------------------------- */
+.task-form {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.field label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.field input {
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-s);
+  padding: 10px 12px;
+  font-size: 0.95rem;
+  font-family: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  transition: border-color 0.15s ease;
+}
+
+.field input:focus {
+  border-color: var(--accent);
+}
+
+.time-fields {
+  display: flex;
+  gap: 12px;
+}
+
+.form-error {
+  margin: -8px 0 0;
+  min-height: 1.1em;
+  color: var(--danger);
+  font-size: 0.83rem;
+}
+
+.btn {
+  border: none;
+  border-radius: var(--radius-s);
+  padding: 12px 18px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  transition: transform 0.1s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--accent-dark);
+}
+
+/* Motivation card sits below the form */
+.motivation-card {
+  margin-top: 22px;
+  padding: 16px;
+  background: var(--sage-bg);
+  border-radius: var(--radius-m);
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.motivation-icon {
+  color: var(--sage);
+  font-size: 1.1rem;
+  line-height: 1.4;
+}
+
+#motivationText {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #3f5a3d;
+  line-height: 1.45;
+}
+
+/* ---------------------------------------------------------
+   TASK LIST / TIMELINE (right panel)
+--------------------------------------------------------- */
+.list-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.progress-pill {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 48px 12px;
+  color: var(--ink-soft);
+}
+
+.empty-icon {
+  display: block;
+  font-size: 1.6rem;
+  margin-bottom: 10px;
+  color: var(--rule);
+}
+
+/* The timeline is the signature visual: a vertical rail (::before
+   on the <ol>) with each task as a card notched onto it via a
+   dot marker positioned on the rail. */
+.timeline {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0 0 0 28px;
+  position: relative;
+}
+
+.timeline::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  background: var(--rule);
+}
+
+.task-card {
+  position: relative;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-m);
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  animation: fadeSlideIn 0.25s ease;
+}
+
+.task-card:last-child {
+  margin-bottom: 0;
+}
+
+/* Dot marker on the timeline rail */
+.task-card::before {
+  content: "";
+  position: absolute;
+  left: -28px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--paper-raised);
+  box-shadow: 0 0 0 2px var(--rule);
+}
+
+.task-card.completed::before {
+  background: var(--sage);
+}
+
+.task-card.completed {
+  background: var(--sage-bg);
+  border-color: #d3e2cf;
+}
+
+.task-time {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--accent-dark);
+  min-width: 108px;
+  line-height: 1.3;
+}
+
+.task-card.completed .task-time {
+  color: var(--sage);
+}
+
+.task-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.task-name {
+  font-weight: 600;
+  font-size: 1rem;
+  word-break: break-word;
+}
+
+.task-card.completed .task-name {
+  text-decoration: line-through;
+  color: #567a54;
+}
+
+.task-duration {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  margin-top: 2px;
+}
+
+.task-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.btn-check {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px solid var(--rule);
+  background: var(--paper-raised);
+  color: var(--sage);
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.btn-check:hover {
+  border-color: var(--sage);
+  background: var(--sage-bg);
+}
+
+.task-card.completed .btn-check {
+  background: var(--sage);
+  border-color: var(--sage);
+  color: #fff;
+}
+
+.btn-delete {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px solid var(--rule);
+  background: var(--paper-raised);
+  color: var(--ink-soft);
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.btn-delete:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------------------------------------------------------
+   END DAY BUTTON
+--------------------------------------------------------- */
+.btn-end-day {
+  width: 100%;
+  margin-top: 24px;
+  background: var(--ink);
+  color: #fff;
+  padding: 14px;
+  border-radius: var(--radius-m);
+  font-size: 0.95rem;
+}
+
+.btn-end-day:hover {
+  background: #000;
+}
+
+/* ---------------------------------------------------------
+   SUMMARY MODAL
+--------------------------------------------------------- */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(35, 30, 20, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  z-index: 100;
+}
+
+.modal-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal {
+  background: var(--paper-raised);
+  border-radius: var(--radius-l);
+  padding: 36px 32px;
+  max-width: 400px;
+  width: 100%;
+  text-align: center;
+  position: relative;
+  box-shadow: var(--shadow-modal);
+  transform: translateY(10px);
+  transition: transform 0.2s ease;
+}
+
+.modal-overlay.open .modal {
+  transform: translateY(0);
+}
+
+.modal-close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  border: none;
+  background: none;
+  font-size: 1.4rem;
+  color: var(--ink-soft);
+  line-height: 1;
+}
+
+.modal-icon {
+  display: block;
+  font-size: 2.4rem;
+  margin-bottom: 8px;
+}
+
+.modal h2 {
+  font-size: 1.5rem;
+  margin-bottom: 10px;
+}
+
+.summary-stats {
+  font-weight: 700;
+  color: var(--accent-dark);
+  font-size: 1.1rem;
+  margin: 0 0 14px;
+}
+
+.summary-message {
+  color: var(--ink-soft);
+  line-height: 1.5;
+  margin: 0 0 24px;
+}
+
+.modal .btn-primary {
+  width: 100%;
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .task-card,
+  .modal,
+  .modal-overlay {
+    animation: none !important;
+    transition: none !important;
+  }
+}
